@@ -127,7 +127,27 @@ def reconstruct(name, entry, points):
         err = np.max(np.abs(values - entry["truth"](points)))
         print(f"  max |f - truth| : {err:.3e}")
     print("  coefficients    : " + " ".join(f"{c:.4e}" for c in coeffs))
-    return values
+    return coeffs, values
+
+
+def compare_histogram(filt, coeffs, histogram):
+    """Compare bin averages of the reconstruction with an independent histogram."""
+    edges, hist, hist_sd = histogram
+    # Exact bin averages: degree-p spline integrated with p + 1 Gauss points per bin
+    xg, wg = np.polynomial.legendre.leggauss(filt.degree + 1)
+    a = edges[:-1, None]
+    b = edges[1:, None]
+    pts = 0.5 * (b - a) * xg + 0.5 * (a + b)
+    averages = (filt.evaluate(coeffs, pts.ravel()).reshape(pts.shape) * 0.5 * wg).sum(axis=1)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        z = np.where(hist_sd > 0.0, (averages - hist) / hist_sd, 0.0)
+    print("  histogram check")
+    print(f"    histogram total             : {(hist * np.diff(edges)).sum():.6e}")
+    print(f"    max |avg - hist| / hist     : {np.max(np.abs(averages - hist) / np.abs(hist)):.3e}")
+    print(f"    max |avg - hist| / sigma    : {np.max(np.abs(z)):.2f}")
+    print(f"    histogram min, max          : {hist.min():.6e}, {hist.max():.6e}")
+    if np.allclose(hist, hist[0], rtol=1.0e-12):
+        print("    WARNING: histogram is constant; check the mesh tally")
 
 
 def main():
@@ -148,38 +168,50 @@ def main():
             path = candidates[-1]
         data = load_statepoint(path)
 
-    fig, (ax_c, ax_x) = plt.subplots(1, 2, figsize=(12, 4.5))
+    fig = plt.figure(figsize=(12, 5))
+    ax_c = fig.add_subplot(1, 2, 1, projection="polar")
+    ax_x = fig.add_subplot(1, 2, 2)
 
+    # Polar: theta = 0 is the +x direction about the cylinder center
     circ = data["circ"]
     theta = np.linspace(0.0, 2.0 * np.pi, 721)
-    values = reconstruct("Circumferential B-spline (current)", circ, theta)
+    _, values = reconstruct("Circumferential B-spline (current)", circ, theta)
+    mean = circ["moments"].sum() / (2.0 * np.pi)
     ax_c.plot(theta, values, label="B-spline reconstruction")
-    ax_c.axhline(circ["moments"].sum() / (2.0 * np.pi), color="gray", ls="--", label="mean (total / 2$\\pi$)")
+    ax_c.plot(theta, np.full_like(theta, mean), color="gray", ls="--", label="mean (total / 2$\\pi$)")
+    curves = [values]
     if circ["truth"] is not None:
-        ax_c.plot(theta, circ["truth"](theta), "k:", label="true density")
+        truth = circ["truth"](theta)
+        ax_c.plot(theta, truth, "k:", label="true density")
+        curves.append(truth)
+    r_max = 1.1 * max(c.max() for c in curves)
+    r_min = min(0.0, min(c.min() for c in curves))
     for knot in circ["filter"].knots:
-        ax_c.axvline(knot, color="lightgray", lw=0.5)
-    ax_c.set_xlabel("$\\theta$ [rad]")
-    ax_c.set_ylabel("net current per radian")
-    ax_c.set_xlim(0.0, 2.0 * np.pi)
-    ax_c.legend()
+        ax_c.plot([knot, knot], [r_min, r_max], color="lightgray", lw=0.5)
+    ax_c.set_rlim(r_min, r_max)
+    if r_min < 0.0:
+        ax_c.plot(theta, np.zeros_like(theta), color="red", lw=0.5, label="zero net current")
+    ax_c.set_title("net current per radian", pad=20)
+    ax_c.legend(loc="lower left", bbox_to_anchor=(-0.15, -0.15), fontsize="small")
 
     spatial = data["x"]
     x_filt = spatial["filter"]
     xs = np.linspace(x_filt.minimum, x_filt.maximum, 721)
-    values = reconstruct("Spatial B-spline (flux along x)", spatial, xs)
+    coeffs, values = reconstruct("Spatial B-spline (flux along x)", spatial, xs)
+    compare_histogram(x_filt, coeffs, spatial["histogram"])
     edges, hist, hist_sd = spatial["histogram"]
     centers = 0.5 * (edges[:-1] + edges[1:])
-    ax_x.errorbar(centers, hist, yerr=hist_sd, fmt="none", ecolor="lightgray")
-    ax_x.stairs(hist, edges, color="gray", label="histogram / bin width")
-    ax_x.plot(xs, values, label="B-spline reconstruction")
-    if spatial["truth"] is not None:
-        ax_x.plot(xs, spatial["truth"](xs), "k:", label="true density")
     for knot in x_filt.knots:
         ax_x.axvline(knot, color="lightgray", lw=0.5)
+    ax_x.plot(xs, values, color="C0", lw=2.0, label="B-spline reconstruction")
+    if spatial["truth"] is not None:
+        ax_x.plot(xs, spatial["truth"](xs), "k:", label="true density")
+    # Histogram drawn last and without a baseline so it is not hidden or forcing y = 0
+    ax_x.stairs(hist, edges, baseline=None, color="C1", lw=1.2, label="mesh histogram / bin width", zorder=3)
+    ax_x.errorbar(centers, hist, yerr=hist_sd, fmt="none", ecolor="C1", elinewidth=0.8, zorder=3)
     ax_x.set_xlabel("x [cm]")
     ax_x.set_ylabel("flux per cm")
-    ax_x.legend()
+    ax_x.legend(fontsize="small")
 
     fig.tight_layout()
     fig.savefig(args.output, dpi=150)
