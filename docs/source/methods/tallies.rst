@@ -271,6 +271,80 @@ and :attr:`openmc.Settings.surface_grazing_ratio` attributes, respectively. The
 default values for these parameters are 0.001 and 0.5 as recommended by
 `Favorite, Thomas, and Booth <https://doi.org/10.13182/NSE09-72>`_.
 
+.. _methods_functional_expansion:
+
+--------------------------------
+Functional Expansion Tallies
+--------------------------------
+
+Functional expansion filters tally the moments of a function :math:`f(x)` with
+respect to a set of basis functions along an axis (spatial filters) or around a
+cylinder (circumferential filters). Legendre, Chebyshev, and Fourier bases are
+orthogonal, so the moments directly give the expansion coefficients. The
+B-spline basis described below is not orthogonal.
+
+.. _methods_bspline_basis:
+
+B-spline basis
+--------------
+
+Given a degree :math:`p` and a strictly increasing breakpoint vector
+:math:`t_0 < t_1 < \cdots < t_m`, the knot vector is extended by repeating the
+end breakpoints :math:`p` additional times (clamped), or by wrapping the
+interior spacings around the ends (periodic). The clamped basis has
+:math:`n = m + p` functions, whereas the periodic basis has :math:`n = m`
+functions. With the extended knots :math:`\tau_i`, the basis functions are
+given by the Cox--de Boor recurrence
+
+.. math::
+    :label: cox-de-boor
+
+    B_{i,0}(x) &= \begin{cases} 1 & \tau_i \le x < \tau_{i+1} \\
+    0 & \text{otherwise} \end{cases} \\
+    B_{i,k}(x) &= \frac{x - \tau_i}{\tau_{i+k} - \tau_i} B_{i,k-1}(x) +
+    \frac{\tau_{i+k+1} - x}{\tau_{i+k+1} - \tau_{i+1}} B_{i+1,k-1}(x),
+
+where terms with a zero denominator are taken to be zero. Each basis function
+has local support on at most :math:`p + 1` knot intervals, so exactly
+:math:`p + 1` basis functions are nonzero for any event and only those bins are
+scored. The basis functions are non-negative and form a partition of unity,
+:math:`B_i(x) \ge 0` and :math:`\sum_i B_i(x) = 1` (on the knot range).
+
+The tally scores the moments
+
+.. math::
+    :label: bspline-moments
+
+    m_i = \int f(x) B_i(x) \, dx.
+
+Because the basis is non-orthogonal, these moments are *not* the coefficients
+:math:`c_i` of the expansion :math:`f(x) \approx \sum_j c_j B_j(x)`. The
+coefficients must instead be obtained by solving
+
+.. math::
+    :label: bspline-gram
+
+    G \mathbf{c} = \mathbf{m}, \qquad G_{ij} = \int B_i(x) B_j(x) \, dx.
+
+The Gram matrix :math:`G` is symmetric positive definite and banded with
+half-bandwidth :math:`p` (cyclically banded for a periodic basis). The Python
+filters :class:`openmc.SpatialBSplineFilter` and
+:class:`openmc.CircumferentialBSplineFilter` provide ``gram_matrix()`` to
+construct :math:`G`, ``reconstruct()`` to solve for the coefficients and
+evaluate the expansion, and ``evaluate()`` to evaluate the basis functions at
+given points.
+
+Circumferential B-splines
+-------------------------
+
+For the circumferential variant, the coordinate is the angle
+:math:`\theta = \operatorname{atan2}(\cdot, \cdot)` of the event position about
+the axis of the cylinder surface. The basis is always periodic on
+:math:`[\theta_0, \theta_0 + 2\pi)`, where :math:`\theta_0` is the first knot,
+and the knots must span :math:`2\pi`. This filter is used with ``current``
+scores on the cylinder surface, giving the moments of the angular current
+distribution.
+
 .. _tallies_statistics:
 
 ----------

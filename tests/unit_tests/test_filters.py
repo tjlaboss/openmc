@@ -497,6 +497,18 @@ def test_mesh_material():
     str(f)
 
 
+def test_bspline_filter_dispatch():
+    f = openmc.SpatialBSplineFilter('x', [0., 1., 2., 3., 4.], degree=2)
+    g = openmc.Filter.from_xml_element(f.to_xml_element())
+    assert type(g) is openmc.SpatialBSplineFilter
+    assert g == f
+
+    c = openmc.CircumferentialBSplineFilter(3, 6, degree=2)
+    g = openmc.Filter.from_xml_element(c.to_xml_element())
+    assert type(g) is openmc.CircumferentialBSplineFilter
+    assert g == c
+
+
 def test_chebyshev_filter_merge():
     a = openmc.SpatialChebyshevFilter(2, 'x', 0., 1.)
     b = openmc.SpatialChebyshevFilter(4, 'x', 0., 1.)

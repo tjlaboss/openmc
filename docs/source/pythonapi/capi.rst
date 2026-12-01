@@ -62,6 +62,7 @@ Classes
    CellInstanceFilter
    CellbornFilter
    CellfromFilter
+   CircumferentialBSplineFilter
    CircumferentialChebyshevFilter
    CircumferentialFourierFilter
    CircumferentialLegendreFilter
@@ -90,6 +91,7 @@ Classes
    ReactionFilter
    RectilinearMesh
    RegularMesh
+   SpatialBSplineFilter
    SpatialChebyshevFilter
    SpatialFourierFilter
    SpatialLegendreFilter

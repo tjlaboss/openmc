@@ -142,12 +142,14 @@ Constructing Tallies
    openmc.DelayedGroupFilter
    openmc.EnergyFunctionFilter
    openmc.LegendreFilter
-   openmc.SpatialLegendreFilter
-   openmc.SpatialFourierFilter
+   openmc.SpatialBSplineFilter
    openmc.SpatialChebyshevFilter
+   openmc.SpatialFourierFilter
+   openmc.SpatialLegendreFilter
+   openmc.CircumferentialBSplineFilter
+   openmc.CircumferentialChebyshevFilter
    openmc.CircumferentialFourierFilter
    openmc.CircumferentialLegendreFilter
-   openmc.CircumferentialChebyshevFilter
    openmc.SphericalHarmonicsFilter
    openmc.TimeFilter
    openmc.WeightFilter

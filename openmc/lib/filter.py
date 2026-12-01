@@ -1,5 +1,5 @@
 from collections.abc import Mapping
-from ctypes import c_int, c_int32, c_double, c_char_p, POINTER, \
+from ctypes import c_int, c_int32, c_double, c_char_p, c_bool, POINTER, \
     create_string_buffer, c_size_t
 from weakref import WeakValueDictionary
 
@@ -24,8 +24,8 @@ __all__ = [
     'MeshMaterialFilter', 'MeshSurfaceFilter', 'MuFilter', 'MuSurfaceFilter',
     'ParentNuclideFilter', 'ParticleFilter', 'ParticleProductionFilter', 'PolarFilter',
     'ReactionFilter', 'SphericalHarmonicsFilter',
-    'SpatialChebyshevFilter', 'SpatialFourierFilter',
-    'SpatialLegendreFilter',
+    'SpatialBSplineFilter', 'SpatialChebyshevFilter', 'SpatialFourierFilter',
+    'SpatialLegendreFilter', 'CircumferentialBSplineFilter',
     'CircumferentialChebyshevFilter', 'CircumferentialFourierFilter',
     'CircumferentialLegendreFilter',
     'SurfaceFilter', 'TimeFilter', 'UniverseFilter', 'WeightFilter', 'ZernikeFilter',
@@ -140,6 +140,47 @@ _dll.openmc_new_filter.errcheck = _error_handler
 _dll.openmc_particle_filter_get_bins.argtypes = [c_int32, POINTER(c_int32)]
 _dll.openmc_particle_filter_get_bins.restype = c_int
 _dll.openmc_particle_filter_get_bins.errcheck = _error_handler
+
+# B-spline filters
+_dll.openmc_spatial_bspline_filter_get_axis.argtypes = [c_int32, POINTER(c_int)]
+_dll.openmc_spatial_bspline_filter_get_axis.restype = c_int
+_dll.openmc_spatial_bspline_filter_get_axis.errcheck = _error_handler
+_dll.openmc_spatial_bspline_filter_set_axis.argtypes = [c_int32, c_int]
+_dll.openmc_spatial_bspline_filter_set_axis.restype = c_int
+_dll.openmc_spatial_bspline_filter_set_axis.errcheck = _error_handler
+_dll.openmc_spatial_bspline_filter_get_degree.argtypes = [c_int32, POINTER(c_int)]
+_dll.openmc_spatial_bspline_filter_get_degree.restype = c_int
+_dll.openmc_spatial_bspline_filter_get_degree.errcheck = _error_handler
+_dll.openmc_spatial_bspline_filter_get_knots.argtypes = [
+    c_int32, POINTER(POINTER(c_double)), POINTER(c_size_t)]
+_dll.openmc_spatial_bspline_filter_get_knots.restype = c_int
+_dll.openmc_spatial_bspline_filter_get_knots.errcheck = _error_handler
+_dll.openmc_spatial_bspline_filter_get_periodic.argtypes = [c_int32, POINTER(c_bool)]
+_dll.openmc_spatial_bspline_filter_get_periodic.restype = c_int
+_dll.openmc_spatial_bspline_filter_get_periodic.errcheck = _error_handler
+_dll.openmc_spatial_bspline_filter_set_basis.argtypes = [
+    c_int32, c_int, c_size_t, POINTER(c_double), c_bool]
+_dll.openmc_spatial_bspline_filter_set_basis.restype = c_int
+_dll.openmc_spatial_bspline_filter_set_basis.errcheck = _error_handler
+_dll.openmc_circumferential_bspline_filter_get_degree.argtypes = [
+    c_int32, POINTER(c_int)]
+_dll.openmc_circumferential_bspline_filter_get_degree.restype = c_int
+_dll.openmc_circumferential_bspline_filter_get_degree.errcheck = _error_handler
+_dll.openmc_circumferential_bspline_filter_get_knots.argtypes = [
+    c_int32, POINTER(POINTER(c_double)), POINTER(c_size_t)]
+_dll.openmc_circumferential_bspline_filter_get_knots.restype = c_int
+_dll.openmc_circumferential_bspline_filter_get_knots.errcheck = _error_handler
+_dll.openmc_circumferential_bspline_filter_get_surface.argtypes = [
+    c_int32, POINTER(c_int32)]
+_dll.openmc_circumferential_bspline_filter_get_surface.restype = c_int
+_dll.openmc_circumferential_bspline_filter_get_surface.errcheck = _error_handler
+_dll.openmc_circumferential_bspline_filter_set_surface.argtypes = [c_int32, c_int32]
+_dll.openmc_circumferential_bspline_filter_set_surface.restype = c_int
+_dll.openmc_circumferential_bspline_filter_set_surface.errcheck = _error_handler
+_dll.openmc_circumferential_bspline_filter_set_basis.argtypes = [
+    c_int32, c_int, c_size_t, POINTER(c_double)]
+_dll.openmc_circumferential_bspline_filter_set_basis.restype = c_int
+_dll.openmc_circumferential_bspline_filter_set_basis.errcheck = _error_handler
 
 # Spatial filter axis/min/max parameters
 for _name in ('fourier', 'chebyshev', 'legendre'):
@@ -718,6 +759,161 @@ def _axis_index(axis):
     return int(axis)
 
 
+class SpatialBSplineFilter(Filter):
+    """Spatial B-spline expansion filter stored internally.
+
+    Parameters
+    ----------
+    axis : {'x', 'y', 'z'}
+        Axis along which the expansion is performed
+    knots : iterable of float
+        Strictly increasing knot vector (breakpoints)
+    degree : int
+        Spline degree
+    periodic : bool
+        Whether the basis is periodic over the knot range
+    uid : int or None
+        Unique ID of the filter
+    new : bool
+        When `index` is None, whether a new object is created or a view of an
+        existing object is returned.
+    index : int
+        Index in the `filters` array.
+
+    Attributes
+    ----------
+    axis : {'x', 'y', 'z'}
+    degree : int
+    knots : numpy.ndarray
+    periodic : bool
+
+    """
+    filter_type = 'spatialbspline'
+
+    def __init__(self, axis=None, knots=None, degree=3, periodic=False,
+                 uid=None, new=True, index=None):
+        super().__init__(uid, new, index)
+        if axis is not None:
+            self.axis = axis
+        if knots is not None:
+            self.set_basis(degree, knots, periodic)
+
+    @property
+    def axis(self):
+        axis = c_int()
+        _dll.openmc_spatial_bspline_filter_get_axis(self._index, axis)
+        return 'xyz'[axis.value]
+
+    @axis.setter
+    def axis(self, axis):
+        _dll.openmc_spatial_bspline_filter_set_axis(self._index, _axis_index(axis))
+
+    @property
+    def degree(self):
+        degree = c_int()
+        _dll.openmc_spatial_bspline_filter_get_degree(self._index, degree)
+        return degree.value
+
+    @property
+    def knots(self):
+        knots = POINTER(c_double)()
+        n = c_size_t()
+        _dll.openmc_spatial_bspline_filter_get_knots(self._index, knots, n)
+        return as_array(knots, (n.value,))
+
+    @property
+    def periodic(self):
+        periodic = c_bool()
+        _dll.openmc_spatial_bspline_filter_get_periodic(self._index, periodic)
+        return periodic.value
+
+    def set_basis(self, degree, knots, periodic=False):
+        """Set the spline degree, knot vector and periodicity."""
+        knots = np.ascontiguousarray(knots, dtype=float)
+        _dll.openmc_spatial_bspline_filter_set_basis(
+            self._index, degree, len(knots),
+            knots.ctypes.data_as(POINTER(c_double)), bool(periodic))
+
+
+class CircumferentialBSplineFilter(Filter):
+    """Circumferential B-spline expansion filter stored internally.
+
+    The basis is always periodic over the knot range, which should span 2*pi
+    radians.
+
+    Parameters
+    ----------
+    surface : int or openmc.lib.Surface-like
+        Cylinder surface (or its ID)
+    knots : iterable of float
+        Strictly increasing knot vector in radians
+    degree : int
+        Spline degree
+    uid : int or None
+        Unique ID of the filter
+    new : bool
+        When `index` is None, whether a new object is created or a view of an
+        existing object is returned.
+    index : int
+        Index in the `filters` array.
+
+    Attributes
+    ----------
+    surface : int
+    degree : int
+    knots : numpy.ndarray
+    periodic : bool
+        Always True
+
+    """
+    filter_type = 'circumferentialbspline'
+
+    def __init__(self, surface=None, knots=None, degree=3,
+                 uid=None, new=True, index=None):
+        super().__init__(uid, new, index)
+        if surface is not None:
+            self.surface = surface
+        if knots is not None:
+            self.set_basis(degree, knots)
+
+    @property
+    def surface(self):
+        temp_surface = c_int32()
+        _dll.openmc_circumferential_bspline_filter_get_surface(
+            self._index, temp_surface)
+        return temp_surface.value
+
+    @surface.setter
+    def surface(self, surface):
+        surface_id = surface if isinstance(surface, int) else surface.id
+        _dll.openmc_circumferential_bspline_filter_set_surface(
+            self._index, surface_id)
+
+    @property
+    def degree(self):
+        degree = c_int()
+        _dll.openmc_circumferential_bspline_filter_get_degree(self._index, degree)
+        return degree.value
+
+    @property
+    def knots(self):
+        knots = POINTER(c_double)()
+        n = c_size_t()
+        _dll.openmc_circumferential_bspline_filter_get_knots(self._index, knots, n)
+        return as_array(knots, (n.value,))
+
+    @property
+    def periodic(self):
+        return True
+
+    def set_basis(self, degree, knots):
+        """Set the spline degree and knot vector (radians)."""
+        knots = np.ascontiguousarray(knots, dtype=float)
+        _dll.openmc_circumferential_bspline_filter_set_basis(
+            self._index, degree, len(knots),
+            knots.ctypes.data_as(POINTER(c_double)))
+
+
 class CircumferentialChebyshevFilter(Filter):
     """Circumferential Chebyshev expansion filter stored internally.
 
@@ -1099,9 +1295,11 @@ _FILTER_TYPE_MAP = {
     'polar': PolarFilter,
     'reaction': ReactionFilter,
     'sphericalharmonics': SphericalHarmonicsFilter,
+    'spatialbspline': SpatialBSplineFilter,
     'spatialchebyshev': SpatialChebyshevFilter,
     'spatialfourier': SpatialFourierFilter,
     'spatiallegendre': SpatialLegendreFilter,
+    'circumferentialbspline': CircumferentialBSplineFilter,
     'circumferentialchebyshev': CircumferentialChebyshevFilter,
     'circumferentialfourier': CircumferentialFourierFilter,
     'circumferentiallegendre': CircumferentialLegendreFilter,
