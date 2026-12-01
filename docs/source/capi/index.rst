@@ -144,6 +144,54 @@ Functions
    :return: Return status (negative if an error occurred)
    :rtype: int
 
+.. c:function:: int openmc_circumferential_bspline_filter_get_degree(int32_t index, int* degree)
+
+   Get the degree of a circumferential B-spline filter
+
+   :param int32_t index: Index in the filters array
+   :param int* degree: Spline degree
+   :return: Return status (negative if an error occurred)
+   :rtype: int
+
+.. c:function:: int openmc_circumferential_bspline_filter_get_knots(int32_t index, const double** knots, size_t* n)
+
+   Get the knot vector (radians) of a circumferential B-spline filter
+
+   :param int32_t index: Index in the filters array
+   :param const double** knots: Pointer to the knots
+   :param size_t* n: Number of knots
+   :return: Return status (negative if an error occurred)
+   :rtype: int
+
+.. c:function:: int openmc_circumferential_bspline_filter_get_surface(int32_t index, int32_t* surface)
+
+   Get the cylinder surface of a circumferential B-spline filter
+
+   :param int32_t index: Index in the filters array
+   :param int32_t* surface: Surface ID
+   :return: Return status (negative if an error occurred)
+   :rtype: int
+
+.. c:function:: int openmc_circumferential_bspline_filter_set_basis(int32_t index, int degree, size_t n, const double* knots)
+
+   Set the degree and knots (radians, spanning 2*pi) of a circumferential B-spline filter. The basis is always periodic.
+
+   :param int32_t index: Index in the filters array
+   :param int degree: Spline degree
+   :param size_t n: Number of knots
+   :param const double* knots: Strictly increasing knots
+   :return: Return status (negative if an error occurred)
+   :rtype: int
+
+.. c:function:: int openmc_circumferential_bspline_filter_set_surface(int32_t index, int32_t surface)
+
+   Set the cylinder surface of a circumferential B-spline filter
+
+   :param int32_t index: Index in the filters array
+   :param int32_t surface: Surface ID
+   :return: Return status (negative if an error occurred)
+   :rtype: int
+
 .. c:function:: int openmc_circumferential_chebyshev_filter_get_order(int32_t index, int* order)
 
    Get the order of a circumferential Chebyshev filter
@@ -1026,6 +1074,64 @@ Functions
 
    :param int32_t index: Index in the external source array
    :param double strength: Source strength
+   :return: Return status (negative if an error occurred)
+   :rtype: int
+
+.. c:function:: int openmc_spatial_bspline_filter_get_axis(int32_t index, int* axis)
+
+   Get the axis of a spatial B-spline filter
+
+   :param int32_t index: Index in the filters array
+   :param int* axis: Axis (0, 1, 2 for x, y, z)
+   :return: Return status (negative if an error occurred)
+   :rtype: int
+
+.. c:function:: int openmc_spatial_bspline_filter_get_degree(int32_t index, int* degree)
+
+   Get the degree of a spatial B-spline filter
+
+   :param int32_t index: Index in the filters array
+   :param int* degree: Spline degree
+   :return: Return status (negative if an error occurred)
+   :rtype: int
+
+.. c:function:: int openmc_spatial_bspline_filter_get_knots(int32_t index, const double** knots, size_t* n)
+
+   Get the knot vector (breakpoints) of a spatial B-spline filter
+
+   :param int32_t index: Index in the filters array
+   :param const double** knots: Pointer to the knots
+   :param size_t* n: Number of knots
+   :return: Return status (negative if an error occurred)
+   :rtype: int
+
+.. c:function:: int openmc_spatial_bspline_filter_get_periodic(int32_t index, bool* periodic)
+
+   Get whether a spatial B-spline filter is periodic
+
+   :param int32_t index: Index in the filters array
+   :param bool* periodic: Whether the basis is periodic
+   :return: Return status (negative if an error occurred)
+   :rtype: int
+
+.. c:function:: int openmc_spatial_bspline_filter_set_axis(int32_t index, int axis)
+
+   Set the axis of a spatial B-spline filter
+
+   :param int32_t index: Index in the filters array
+   :param int axis: Axis (0, 1, 2 for x, y, z)
+   :return: Return status (negative if an error occurred)
+   :rtype: int
+
+.. c:function:: int openmc_spatial_bspline_filter_set_basis(int32_t index, int degree, size_t n, const double* knots, bool periodic)
+
+   Set the degree, knots and periodicity of a spatial B-spline filter
+
+   :param int32_t index: Index in the filters array
+   :param int degree: Spline degree
+   :param size_t n: Number of knots
+   :param const double* knots: Strictly increasing knots
+   :param bool periodic: Whether the basis is periodic
    :return: Return status (negative if an error occurred)
    :rtype: int
 

@@ -32,7 +32,11 @@ public:
   // Accessors
 
   int order() const { return order_; }
-  virtual void set_order(int order) = 0;
+
+  //! Set the expansion order and the corresponding number of bins.
+  //! Expansions that are not parameterized by an order (e.g., B-splines) do
+  //! not override this, and the default implementation throws.
+  virtual void set_order(int order);
 
   int32_t surface_index() const { return surface_index_; }
   void set_surface(int32_t surface_index);
@@ -43,6 +47,9 @@ public:
 protected:
   //----------------------------------------------------------------------------
   // Methods
+
+  //! Read the <surface> element and set the surface
+  void surface_from_xml(pugi::xml_node node);
 
   //! Label fragment for the surface, e.g. "surface 3" or "surface (unset)"
   std::string surface_label() const;

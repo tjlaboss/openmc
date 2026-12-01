@@ -31,8 +31,10 @@ public:
 
   int order() const { return order_; }
 
-  //! Set the expansion order and the corresponding number of bins
-  virtual void set_order(int order) = 0;
+  //! Set the expansion order and the corresponding number of bins.
+  //! Expansions that are not parameterized by an order (e.g., B-splines) do
+  //! not override this, and the default implementation throws.
+  virtual void set_order(int order);
 
   Axis axis() const { return axis_; }
   void set_axis(Axis axis);
@@ -45,6 +47,9 @@ protected:
   //----------------------------------------------------------------------------
   // Methods
 
+  //! Read and set the <axis> element
+  void axis_from_xml(pugi::xml_node node);
+
   //! Get the particle's coordinate along the expansion axis
   double position(const Particle& p) const;
 
@@ -54,7 +59,7 @@ protected:
   //----------------------------------------------------------------------------
   // Data members
 
-  int order_;
+  int order_ {0};
 
   //! The Cartesian coordinate axis that the expansion is applied to.
   Axis axis_;

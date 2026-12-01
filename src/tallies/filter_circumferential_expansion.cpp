@@ -71,7 +71,17 @@ double CircumferentialExpansionFilter::affine_transform(
 void CircumferentialExpansionFilter::from_xml(pugi::xml_node node)
 {
   this->set_order(std::stoi(get_node_value(node, "order")));
+  this->surface_from_xml(node);
+}
 
+void CircumferentialExpansionFilter::set_order(int order)
+{
+  throw std::logic_error {
+    "This circumferential expansion filter is not parameterized by an order."};
+}
+
+void CircumferentialExpansionFilter::surface_from_xml(pugi::xml_node node)
+{
   int32_t id = std::stoi(get_node_value(node, "surface"));
   auto search = model::surface_map.find(id);
   if (search == model::surface_map.end()) {

@@ -119,9 +119,9 @@ The current version of the statepoint file format is 18.2.
              'material', 'cell', 'cellborn', 'surface', 'mesh', 'energy',
              'energyout', 'distribcell', 'mu', 'polar', 'azimuthal',
              'delayedgroup', 'energyfunction', 'spatiallegendre',
-             'spatialfourier', 'spatialchebyshev',
-             'circumferentiallegendre', 'circumferentialfourier', or
-             'circumferentialchebyshev'.
+             'spatialfourier', 'spatialchebyshev', 'spatialbspline',
+             'circumferentiallegendre', 'circumferentialfourier',
+             'circumferentialchebyshev', or 'circumferentialbspline'.
            - **n_bins** (*int*) -- Number of bins for the j-th filter. Not
              present for 'energyfunction' filters.
            - **bins** (*int[]* or *double[]*) -- Value for each filter bin of
@@ -139,6 +139,12 @@ The current version of the statepoint file format is 18.2.
              used for spatial Legendre, Fourier, and Chebyshev filters.
            - **surface** (*int*) -- ID of the cylinder surface. Only used for
              circumferential expansion filters.
+           - **degree** (*int*) -- Spline degree. Only used for 'spatialbspline'
+             and 'circumferentialbspline' filters.
+           - **knots** (*double[]*) -- Knot vector (breakpoints). Only used for
+             'spatialbspline' and 'circumferentialbspline' filters.
+           - **periodic** (*int*) -- Whether the basis is periodic (1) or
+             clamped (0). Only used for 'spatialbspline' filters.
 
              :Attributes:
                           - **interpolation** (*int*) -- Interpolation type. Only used for

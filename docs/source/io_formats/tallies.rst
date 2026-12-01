@@ -145,8 +145,9 @@ attributes/sub-elements:
     "cellborn", "surface", "material", "universe", "energy", "energyout",
     "mu", "polar", "azimuthal", "mesh", "distribcell", "delayedgroup",
     "energyfunction", "particle", "particleproduction", "spatiallegendre",
-    "spatialfourier", "spatialchebyshev", "circumferentiallegendre",
-    "circumferentialfourier", and "circumferentialchebyshev".
+    "spatialfourier", "spatialchebyshev", "spatialbspline",
+    "circumferentiallegendre", "circumferentialfourier",
+    "circumferentialchebyshev", and "circumferentialbspline".
 
   :bins:
      A description of the bins for each type of filter can be found in
@@ -365,6 +366,30 @@ should be set to:
   :max:
     The upper bound of the expansion domain along the axis.
 
+:spatialbspline:
+  Expands tally scores in a B-spline basis along an axis. This filter does not
+  use ``bins``. It uses the following sub-elements:
+
+  :axis:
+    The axis along which to expand: "x", "y", or "z".
+
+  :degree:
+    The spline degree :math:`p` (e.g., 3 for cubic splines).
+
+  :knots:
+    A monotonically increasing list of breakpoints that define the spline
+    intervals. The lower and upper bounds of the expansion domain are the first
+    and last knots.
+
+  :periodic:
+    Whether the basis is periodic over the knot range (``true`` or ``false``).
+    *Default*: false
+
+  The number of bins is :math:`m + p` for a clamped basis and :math:`m` for a
+  periodic basis, where :math:`m` is the number of knot intervals. The scores
+  are the moments of the basis functions, not expansion coefficients (see
+  :ref:`methods_bspline_basis`).
+
 :circumferentiallegendre, circumferentialfourier, circumferentialchebyshev:
   Functional expansion filters in the angle around an axis-aligned cylinder
   surface. These filters do not use ``bins``. They use the following
@@ -375,6 +400,22 @@ should be set to:
 
   :surface:
     The ID of the cylinder surface.
+
+:circumferentialbspline:
+  Expands tally scores in a periodic B-spline basis in the angle around an
+  axis-aligned cylinder surface. This filter does not use ``bins``. It uses the
+  following sub-elements:
+
+  :surface:
+    The ID of the cylinder surface.
+
+  :degree:
+    The spline degree :math:`p`.
+
+  :knots:
+    A monotonically increasing list of angles in radians that spans :math:`2\pi`
+    (i.e., the last knot equals the first plus :math:`2\pi`). The basis is
+    always periodic and has :math:`m` bins for :math:`m` knot intervals.
 
 ------------------
 ``<mesh>`` Element

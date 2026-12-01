@@ -1,5 +1,7 @@
 #include "openmc/tallies/filter_sptl_expansion.h"
 
+#include <stdexcept>
+
 #include "openmc/xml_interface.h"
 
 namespace openmc {
@@ -7,7 +9,21 @@ namespace openmc {
 void SpatialExpansionFilter::from_xml(pugi::xml_node node)
 {
   this->set_order(std::stoi(get_node_value(node, "order")));
+  this->axis_from_xml(node);
 
+  double min = std::stod(get_node_value(node, "min"));
+  double max = std::stod(get_node_value(node, "max"));
+  this->set_minmax(min, max);
+}
+
+void SpatialExpansionFilter::set_order(int order)
+{
+  throw std::logic_error {
+    "This spatial expansion filter is not parameterized by an order."};
+}
+
+void SpatialExpansionFilter::axis_from_xml(pugi::xml_node node)
+{
   auto axis = get_node_value(node, "axis");
   switch (axis[0]) {
   case 'x':
@@ -23,10 +39,6 @@ void SpatialExpansionFilter::from_xml(pugi::xml_node node)
     throw std::runtime_error {
       "Axis for spatial expansion filters must be 'x', 'y', or 'z'"};
   }
-
-  double min = std::stod(get_node_value(node, "min"));
-  double max = std::stod(get_node_value(node, "max"));
-  this->set_minmax(min, max);
 }
 
 void SpatialExpansionFilter::set_axis(Axis axis)

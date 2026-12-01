@@ -357,6 +357,7 @@ endif()
 list(APPEND libopenmc_SOURCES
   src/atomic_mass.cpp
   src/bank.cpp
+  src/bspline.cpp
   src/boundary_condition.cpp
   src/bremsstrahlung.cpp
   src/cell.cpp
@@ -436,6 +437,7 @@ list(APPEND libopenmc_SOURCES
   src/tallies/filter_cellborn.cpp
   src/tallies/filter_cellfrom.cpp
   src/tallies/filter_circumferential_expansion.cpp
+  src/tallies/filter_circumferential_bspline.cpp
   src/tallies/filter_circumferential_chebyshev.cpp
   src/tallies/filter_circumferential_fourier.cpp
   src/tallies/filter_circumferential_legendre.cpp
@@ -460,6 +462,7 @@ list(APPEND libopenmc_SOURCES
   src/tallies/filter_reaction.cpp
   src/tallies/filter_sph_harm.cpp
   src/tallies/filter_sptl_expansion.cpp
+  src/tallies/filter_sptl_bspline.cpp
   src/tallies/filter_sptl_chebyshev.cpp
   src/tallies/filter_sptl_fourier.cpp
   src/tallies/filter_sptl_legendre.cpp

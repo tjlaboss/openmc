@@ -197,12 +197,30 @@ int openmc_set_n_batches(
 int openmc_simulation_finalize();
 int openmc_simulation_init();
 int openmc_source_bank(void** ptr, int64_t* n);
+int openmc_circumferential_bspline_filter_get_degree(
+  int32_t index, int* degree);
+int openmc_circumferential_bspline_filter_get_knots(
+  int32_t index, const double** knots, size_t* n);
+int openmc_circumferential_bspline_filter_get_surface(
+  int32_t index, int32_t* surface);
+int openmc_circumferential_bspline_filter_set_basis(
+  int32_t index, int degree, size_t n, const double* knots);
+int openmc_circumferential_bspline_filter_set_surface(
+  int32_t index, int32_t surface);
 int openmc_circumferential_chebyshev_filter_get_order(int32_t index, int* order);
 int openmc_circumferential_chebyshev_filter_get_surface(
   int32_t index, int32_t* surface);
 int openmc_circumferential_chebyshev_filter_set_order(int32_t index, int order);
 int openmc_circumferential_chebyshev_filter_set_surface(
   int32_t index, int32_t surface);
+int openmc_spatial_bspline_filter_get_axis(int32_t index, int* axis);
+int openmc_spatial_bspline_filter_get_degree(int32_t index, int* degree);
+int openmc_spatial_bspline_filter_get_knots(
+  int32_t index, const double** knots, size_t* n);
+int openmc_spatial_bspline_filter_get_periodic(int32_t index, bool* periodic);
+int openmc_spatial_bspline_filter_set_axis(int32_t index, int axis);
+int openmc_spatial_bspline_filter_set_basis(
+  int32_t index, int degree, size_t n, const double* knots, bool periodic);
 int openmc_spatial_chebyshev_filter_get_order(int32_t index, int* order);
 int openmc_spatial_chebyshev_filter_get_params(
   int32_t index, int* axis, double* min, double* max);
