@@ -118,7 +118,10 @@ The current version of the statepoint file format is 18.2.
 :Datasets: - **type** (*char[]*) -- Type of the j-th filter. Can be 'universe',
              'material', 'cell', 'cellborn', 'surface', 'mesh', 'energy',
              'energyout', 'distribcell', 'mu', 'polar', 'azimuthal',
-             'delayedgroup', or 'energyfunction'.
+             'delayedgroup', 'energyfunction', 'spatiallegendre',
+             'spatialfourier', 'spatialchebyshev',
+             'circumferentiallegendre', 'circumferentialfourier', or
+             'circumferentialchebyshev'.
            - **n_bins** (*int*) -- Number of bins for the j-th filter. Not
              present for 'energyfunction' filters.
            - **bins** (*int[]* or *double[]*) -- Value for each filter bin of
@@ -127,6 +130,15 @@ The current version of the statepoint file format is 18.2.
              interpolation. Only used for 'energyfunction' filters.
            - **y** (*double[]*) -- Interpolant values for energyfunction
              interpolation. Only used for 'energyfunction' filters.
+           - **order** (*int*) -- Maximum expansion order. Only used for
+             spatial and circumferential Legendre, Fourier, and Chebyshev
+             filters.
+           - **axis** (*char[]*) -- Expansion axis ('x', 'y', or 'z'). Only
+             used for spatial expansion filters.
+           - **min**, **max** (*double*) -- Bounds of the expansion domain. Only
+             used for spatial Legendre, Fourier, and Chebyshev filters.
+           - **surface** (*int*) -- ID of the cylinder surface. Only used for
+             circumferential expansion filters.
 
              :Attributes:
                           - **interpolation** (*int*) -- Interpolation type. Only used for

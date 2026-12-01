@@ -253,6 +253,18 @@ class SpatialExpansionFilter(ExpansionFilter):
         subelement.text = str(self.maximum)
         return element
 
+    def can_merge(self, other):
+        return (super().can_merge(other) and self.axis == other.axis and
+                self.minimum == other.minimum and
+                self.maximum == other.maximum)
+
+    def merge(self, other):
+        if not self.can_merge(other):
+            msg = f'Unable to merge "{type(self)}" with "{type(other)}"'
+            raise ValueError(msg)
+        return type(self)(max(self.order, other.order), self.axis,
+                          self.minimum, self.maximum)
+
     @classmethod
     def from_xml_element(cls, elem, **kwargs):
         filter_id = int(get_text(elem, "id"))
@@ -850,7 +862,6 @@ class CircumferentialChebyshevFilter(CircumferentialExpansionFilter):
     def order(self, order):
         ExpansionFilter.order.__set__(self, order)
         self.bins = [f'T{i}' for i in range(order + 1)]
-
 
 
 class CircumferentialFourierFilter(CircumferentialExpansionFilter):

@@ -144,7 +144,9 @@ attributes/sub-elements:
     The type of the filter. Accepted options are "cell", "cellfrom",
     "cellborn", "surface", "material", "universe", "energy", "energyout",
     "mu", "polar", "azimuthal", "mesh", "distribcell", "delayedgroup",
-    "energyfunction", "particle", and "particleproduction".
+    "energyfunction", "particle", "particleproduction", "spatiallegendre",
+    "spatialfourier", "spatialchebyshev", "circumferentiallegendre",
+    "circumferentialfourier", and "circumferentialchebyshev".
 
   :bins:
      A description of the bins for each type of filter can be found in
@@ -346,6 +348,33 @@ should be set to:
         <particles>photon neutron</particles>
         <energies>0.0 1.0e5 1.0e6 20.0e6</energies>
       </filter>
+
+:spatiallegendre, spatialfourier, spatialchebyshev:
+  Functional expansion filters along an axis-aligned line. These filters do not
+  use ``bins``. They use the following sub-elements:
+
+  :order:
+    The maximum expansion order.
+
+  :axis:
+    The axis along which to expand: "x", "y", or "z".
+
+  :min:
+    The lower bound of the expansion domain along the axis.
+
+  :max:
+    The upper bound of the expansion domain along the axis.
+
+:circumferentiallegendre, circumferentialfourier, circumferentialchebyshev:
+  Functional expansion filters in the angle around an axis-aligned cylinder
+  surface. These filters do not use ``bins``. They use the following
+  sub-elements:
+
+  :order:
+    The maximum expansion order.
+
+  :surface:
+    The ID of the cylinder surface.
 
 ------------------
 ``<mesh>`` Element

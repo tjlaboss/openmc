@@ -23,9 +23,11 @@ __all__ = [
     'MaterialFilter', 'MaterialFromFilter', 'MeshFilter', 'MeshBornFilter',
     'MeshMaterialFilter', 'MeshSurfaceFilter', 'MuFilter', 'MuSurfaceFilter',
     'ParentNuclideFilter', 'ParticleFilter', 'ParticleProductionFilter', 'PolarFilter',
-    'ReactionFilter', 'SphericalHarmonicsFilter', 
-    'SpatialChebyshevFilter', 'SpatialFourierFilter', 'SpatialLegendreFilter',
-    'CircumferentialChebyshevFilter', 'CircumferentialFourierFilter', 'CircumferentialLegendreFilter',
+    'ReactionFilter', 'SphericalHarmonicsFilter',
+    'SpatialChebyshevFilter', 'SpatialFourierFilter',
+    'SpatialLegendreFilter',
+    'CircumferentialChebyshevFilter', 'CircumferentialFourierFilter',
+    'CircumferentialLegendreFilter',
     'SurfaceFilter', 'TimeFilter', 'UniverseFilter', 'WeightFilter', 'ZernikeFilter',
     'ZernikeRadialFilter', 'filters'
 ]
@@ -139,7 +141,16 @@ _dll.openmc_particle_filter_get_bins.argtypes = [c_int32, POINTER(c_int32)]
 _dll.openmc_particle_filter_get_bins.restype = c_int
 _dll.openmc_particle_filter_get_bins.errcheck = _error_handler
 
-a
+# Spatial filter axis/min/max parameters
+for _name in ('fourier', 'chebyshev', 'legendre'):
+    _get = getattr(_dll, f'openmc_spatial_{_name}_filter_get_params')
+    _get.argtypes = [c_int32, POINTER(c_int), POINTER(c_double), POINTER(c_double)]
+    _get.restype = c_int
+    _get.errcheck = _error_handler
+    _set = getattr(_dll, f'openmc_spatial_{_name}_filter_set_params')
+    _set.argtypes = [c_int32, POINTER(c_int), POINTER(c_double), POINTER(c_double)]
+    _set.restype = c_int
+    _set.errcheck = _error_handler
 
 _dll.openmc_circumferential_fourier_filter_get_order.argtypes = [c_int32, POINTER(c_int)]
 _dll.openmc_circumferential_fourier_filter_get_order.restype = c_int
@@ -695,7 +706,85 @@ class SphericalHarmonicsFilter(Filter):
         _dll.openmc_sphharm_filter_set_order(self._index, order)
 
 
+def _axis_index(axis):
+    """Convert 'x'/'y'/'z' (or 0/1/2) to an integer axis index."""
+    if isinstance(axis, str):
+        try:
+            return {'x': 0, 'y': 1, 'z': 2}[axis.lower()]
+        except KeyError:
+            raise ValueError(f"Invalid axis '{axis}'; must be 'x', 'y' or 'z'")
+    if axis not in (0, 1, 2):
+        raise ValueError(f'Invalid axis {axis}; must be 0, 1 or 2')
+    return int(axis)
+
+
+class CircumferentialChebyshevFilter(Filter):
+    """Circumferential Chebyshev expansion filter stored internally.
+
+    Parameters
+    ----------
+    surface : int or openmc.lib.Surface-like
+        Cylinder surface (or its ID)
+    order : int
+        Expansion order
+    uid : int or None
+        Unique ID of the filter
+    new : bool
+        When `index` is None, whether a new object is created or a view of an
+        existing object is returned.
+    index : int
+        Index in the `filters` array.
+
+    """
+    filter_type = 'circumferentialchebyshev'
+
+    def __init__(self, surface=None, order=None, uid=None, new=True, index=None):
+        super().__init__(uid, new, index)
+        if surface is not None:
+            self.surface = surface
+        if order is not None:
+            self.order = order
+
+    @property
+    def order(self):
+        temp_order = c_int()
+        _dll.openmc_circumferential_chebyshev_filter_get_order(self._index, temp_order)
+        return temp_order.value
+
+    @order.setter
+    def order(self, order):
+        _dll.openmc_circumferential_chebyshev_filter_set_order(self._index, order)
+
+    @property
+    def surface(self):
+        temp_surface = c_int32()
+        _dll.openmc_circumferential_chebyshev_filter_get_surface(self._index, temp_surface)
+        return temp_surface.value
+
+    @surface.setter
+    def surface(self, surface):
+        surface_id = surface if isinstance(surface, int) else surface.id
+        _dll.openmc_circumferential_chebyshev_filter_set_surface(self._index, surface_id)
+
+
 class CircumferentialFourierFilter(Filter):
+    """Circumferential Fourier expansion filter stored internally.
+
+    Parameters
+    ----------
+    surface : int or openmc.lib.Surface-like
+        Cylinder surface (or its ID)
+    order : int
+        Expansion order
+    uid : int or None
+        Unique ID of the filter
+    new : bool
+        When `index` is None, whether a new object is created or a view of an
+        existing object is returned.
+    index : int
+        Index in the `filters` array.
+
+    """
     filter_type = 'circumferentialfourier'
 
     def __init__(self, surface=None, order=None, uid=None, new=True, index=None):
@@ -727,26 +816,24 @@ class CircumferentialFourierFilter(Filter):
         _dll.openmc_circumferential_fourier_filter_set_surface(self._index, surface_id)
 
 
-class SpatialFourierFilter(Filter):
-    filter_type = 'spatialfourier'
-
-    def __init__(self, order=None, uid=None, new=True, index=None):
-        super().__init__(uid, new, index)
-        if order is not None:
-            self.order = order
-
-    @property
-    def order(self):
-        temp_order = c_int()
-        _dll.openmc_spatial_fourier_filter_get_order(self._index, temp_order)
-        return temp_order.value
-
-    @order.setter
-    def order(self, order):
-        _dll.openmc_spatial_fourier_filter_set_order(self._index, order)
-
-
 class CircumferentialLegendreFilter(Filter):
+    """Circumferential Legendre expansion filter stored internally.
+
+    Parameters
+    ----------
+    surface : int or openmc.lib.Surface-like
+        Cylinder surface (or its ID)
+    order : int
+        Expansion order
+    uid : int or None
+        Unique ID of the filter
+    new : bool
+        When `index` is None, whether a new object is created or a view of an
+        existing object is returned.
+    index : int
+        Index in the `filters` array.
+
+    """
     filter_type = 'circumferentiallegendre'
 
     def __init__(self, surface=None, order=None, uid=None, new=True, index=None):
@@ -778,7 +865,142 @@ class CircumferentialLegendreFilter(Filter):
         _dll.openmc_circumferential_legendre_filter_set_surface(self._index, surface_id)
 
 
+class SpatialChebyshevFilter(Filter):
+    """Spatial Chebyshev expansion filter stored internally.
+
+    Parameters
+    ----------
+    order : int
+        Expansion order
+    uid : int or None
+        Unique ID of the filter
+    new : bool
+        When `index` is None, whether a new object is created or a view of an
+        existing object is returned.
+    index : int
+        Index in the `filters` array.
+
+    Attributes
+    ----------
+    order : int
+        Expansion order
+    params : tuple of (int, float, float)
+        Axis (0, 1, 2 for x, y, z) and the lower and upper bounds of the
+        expansion domain
+
+    """
+    filter_type = 'spatialchebyshev'
+
+    def __init__(self, order=None, uid=None, new=True, index=None):
+        super().__init__(uid, new, index)
+        if order is not None:
+            self.order = order
+
+    @property
+    def order(self):
+        temp_order = c_int()
+        _dll.openmc_spatial_chebyshev_filter_get_order(self._index, temp_order)
+        return temp_order.value
+
+    @order.setter
+    def order(self, order):
+        _dll.openmc_spatial_chebyshev_filter_set_order(self._index, order)
+
+    @property
+    def params(self):
+        axis = c_int()
+        lo = c_double()
+        hi = c_double()
+        _dll.openmc_spatial_chebyshev_filter_get_params(self._index, axis, lo, hi)
+        return axis.value, lo.value, hi.value
+
+    @params.setter
+    def params(self, params):
+        axis, lo, hi = params
+        _dll.openmc_spatial_chebyshev_filter_set_params(
+            self._index, c_int(_axis_index(axis)), c_double(lo), c_double(hi))
+
+
+class SpatialFourierFilter(Filter):
+    """Spatial Fourier expansion filter stored internally.
+
+    Parameters
+    ----------
+    order : int
+        Expansion order
+    uid : int or None
+        Unique ID of the filter
+    new : bool
+        When `index` is None, whether a new object is created or a view of an
+        existing object is returned.
+    index : int
+        Index in the `filters` array.
+
+    Attributes
+    ----------
+    order : int
+        Expansion order
+    params : tuple of (int, float, float)
+        Axis (0, 1, 2 for x, y, z) and the lower and upper bounds of the
+        expansion domain
+
+    """
+    filter_type = 'spatialfourier'
+
+    def __init__(self, order=None, uid=None, new=True, index=None):
+        super().__init__(uid, new, index)
+        if order is not None:
+            self.order = order
+
+    @property
+    def order(self):
+        temp_order = c_int()
+        _dll.openmc_spatial_fourier_filter_get_order(self._index, temp_order)
+        return temp_order.value
+
+    @order.setter
+    def order(self, order):
+        _dll.openmc_spatial_fourier_filter_set_order(self._index, order)
+
+    @property
+    def params(self):
+        axis = c_int()
+        lo = c_double()
+        hi = c_double()
+        _dll.openmc_spatial_fourier_filter_get_params(self._index, axis, lo, hi)
+        return axis.value, lo.value, hi.value
+
+    @params.setter
+    def params(self, params):
+        axis, lo, hi = params
+        _dll.openmc_spatial_fourier_filter_set_params(
+            self._index, c_int(_axis_index(axis)), c_double(lo), c_double(hi))
+
+
 class SpatialLegendreFilter(Filter):
+    """Spatial Legendre expansion filter stored internally.
+
+    Parameters
+    ----------
+    order : int
+        Expansion order
+    uid : int or None
+        Unique ID of the filter
+    new : bool
+        When `index` is None, whether a new object is created or a view of an
+        existing object is returned.
+    index : int
+        Index in the `filters` array.
+
+    Attributes
+    ----------
+    order : int
+        Expansion order
+    params : tuple of (int, float, float)
+        Axis (0, 1, 2 for x, y, z) and the lower and upper bounds of the
+        expansion domain
+
+    """
     filter_type = 'spatiallegendre'
 
     def __init__(self, order=None, uid=None, new=True, index=None):
@@ -795,6 +1017,20 @@ class SpatialLegendreFilter(Filter):
     @order.setter
     def order(self, order):
         _dll.openmc_spatial_legendre_filter_set_order(self._index, order)
+
+    @property
+    def params(self):
+        axis = c_int()
+        lo = c_double()
+        hi = c_double()
+        _dll.openmc_spatial_legendre_filter_get_params(self._index, axis, lo, hi)
+        return axis.value, lo.value, hi.value
+
+    @params.setter
+    def params(self, params):
+        axis, lo, hi = params
+        _dll.openmc_spatial_legendre_filter_set_params(
+            self._index, c_int(_axis_index(axis)), c_double(lo), c_double(hi))
 
 
 class SurfaceFilter(Filter):
@@ -863,8 +1099,10 @@ _FILTER_TYPE_MAP = {
     'polar': PolarFilter,
     'reaction': ReactionFilter,
     'sphericalharmonics': SphericalHarmonicsFilter,
+    'spatialchebyshev': SpatialChebyshevFilter,
     'spatialfourier': SpatialFourierFilter,
     'spatiallegendre': SpatialLegendreFilter,
+    'circumferentialchebyshev': CircumferentialChebyshevFilter,
     'circumferentialfourier': CircumferentialFourierFilter,
     'circumferentiallegendre': CircumferentialLegendreFilter,
     'surface': SurfaceFilter,
@@ -877,7 +1115,7 @@ _FILTER_TYPE_MAP = {
 
 
 def _get_filter(index):
-    filter_type = create_string_buffer(20)
+    filter_type = create_string_buffer(30)
     _dll.openmc_filter_get_type(index, filter_type)
     filter_type = filter_type.value.decode()
     return _FILTER_TYPE_MAP[filter_type](index=index)

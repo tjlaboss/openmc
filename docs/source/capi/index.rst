@@ -144,6 +144,114 @@ Functions
    :return: Return status (negative if an error occurred)
    :rtype: int
 
+.. c:function:: int openmc_circumferential_chebyshev_filter_get_order(int32_t index, int* order)
+
+   Get the order of a circumferential Chebyshev filter
+
+   :param int32_t index: Index in the filters array
+   :param int* order: Expansion order
+   :return: Return status (negative if an error occurred)
+   :rtype: int
+
+.. c:function:: int openmc_circumferential_chebyshev_filter_get_surface(int32_t index, int32_t* surface)
+
+   Get the cylinder surface of a circumferential Chebyshev filter
+
+   :param int32_t index: Index in the filters array
+   :param int32_t* surface: Surface ID
+   :return: Return status (negative if an error occurred)
+   :rtype: int
+
+.. c:function:: int openmc_circumferential_chebyshev_filter_set_order(int32_t index, int order)
+
+   Set the order of a circumferential Chebyshev filter
+
+   :param int32_t index: Index in the filters array
+   :param int order: Expansion order
+   :return: Return status (negative if an error occurred)
+   :rtype: int
+
+.. c:function:: int openmc_circumferential_chebyshev_filter_set_surface(int32_t index, int32_t surface)
+
+   Set the cylinder surface of a circumferential Chebyshev filter
+
+   :param int32_t index: Index in the filters array
+   :param int32_t surface: Surface ID
+   :return: Return status (negative if an error occurred)
+   :rtype: int
+
+.. c:function:: int openmc_circumferential_fourier_filter_get_order(int32_t index, int* order)
+
+   Get the order of a circumferential Fourier filter
+
+   :param int32_t index: Index in the filters array
+   :param int* order: Expansion order
+   :return: Return status (negative if an error occurred)
+   :rtype: int
+
+.. c:function:: int openmc_circumferential_fourier_filter_get_surface(int32_t index, int32_t* surface)
+
+   Get the cylinder surface of a circumferential Fourier filter
+
+   :param int32_t index: Index in the filters array
+   :param int32_t* surface: Surface ID
+   :return: Return status (negative if an error occurred)
+   :rtype: int
+
+.. c:function:: int openmc_circumferential_fourier_filter_set_order(int32_t index, int order)
+
+   Set the order of a circumferential Fourier filter
+
+   :param int32_t index: Index in the filters array
+   :param int order: Expansion order
+   :return: Return status (negative if an error occurred)
+   :rtype: int
+
+.. c:function:: int openmc_circumferential_fourier_filter_set_surface(int32_t index, int32_t surface)
+
+   Set the cylinder surface of a circumferential Fourier filter
+
+   :param int32_t index: Index in the filters array
+   :param int32_t surface: Surface ID
+   :return: Return status (negative if an error occurred)
+   :rtype: int
+
+.. c:function:: int openmc_circumferential_legendre_filter_get_order(int32_t index, int* order)
+
+   Get the order of a circumferential Legendre filter
+
+   :param int32_t index: Index in the filters array
+   :param int* order: Expansion order
+   :return: Return status (negative if an error occurred)
+   :rtype: int
+
+.. c:function:: int openmc_circumferential_legendre_filter_get_surface(int32_t index, int32_t* surface)
+
+   Get the cylinder surface of a circumferential Legendre filter
+
+   :param int32_t index: Index in the filters array
+   :param int32_t* surface: Surface ID
+   :return: Return status (negative if an error occurred)
+   :rtype: int
+
+.. c:function:: int openmc_circumferential_legendre_filter_set_order(int32_t index, int order)
+
+   Set the order of a circumferential Legendre filter
+
+   :param int32_t index: Index in the filters array
+   :param int order: Expansion order
+   :return: Return status (negative if an error occurred)
+   :rtype: int
+
+.. c:function:: int openmc_circumferential_legendre_filter_set_surface(int32_t index, int32_t surface)
+
+   Set the cylinder surface of a circumferential Legendre filter
+
+   :param int32_t index: Index in the filters array
+   :param int32_t surface: Surface ID
+   :return: Return status (negative if an error occurred)
+   :rtype: int
+
 .. c:function:: int openmc_energy_filter_get_bins(int32_t index, double** energies, int32_t* n)
 
    Return the bounding energies for an energy filter
@@ -921,6 +1029,126 @@ Functions
    :return: Return status (negative if an error occurred)
    :rtype: int
 
+.. c:function:: int openmc_spatial_chebyshev_filter_get_order(int32_t index, int* order)
+
+   Get the order of a spatial Chebyshev filter
+
+   :param int32_t index: Index in the filters array
+   :param int* order: Expansion order
+   :return: Return status (negative if an error occurred)
+   :rtype: int
+
+.. c:function:: int openmc_spatial_chebyshev_filter_get_params(int32_t index, int* axis, double* min, double* max)
+
+   Get the axis and bounds of a spatial Chebyshev filter
+
+   :param int32_t index: Index in the filters array
+   :param int* axis: Axis (0, 1, 2 for x, y, z)
+   :param double* min: Lower bound
+   :param double* max: Upper bound
+   :return: Return status (negative if an error occurred)
+   :rtype: int
+
+.. c:function:: int openmc_spatial_chebyshev_filter_set_order(int32_t index, int order)
+
+   Set the order of a spatial Chebyshev filter
+
+   :param int32_t index: Index in the filters array
+   :param int order: Expansion order
+   :return: Return status (negative if an error occurred)
+   :rtype: int
+
+.. c:function:: int openmc_spatial_chebyshev_filter_set_params(int32_t index, const int* axis, const double* min, const double* max)
+
+   Set the axis and bounds of a spatial Chebyshev filter. Null pointers leave a value unchanged.
+
+   :param int32_t index: Index in the filters array
+   :param const int* axis: Axis (0, 1, 2 for x, y, z)
+   :param const double* min: Lower bound
+   :param const double* max: Upper bound
+   :return: Return status (negative if an error occurred)
+   :rtype: int
+
+.. c:function:: int openmc_spatial_fourier_filter_get_order(int32_t index, int* order)
+
+   Get the order of a spatial Fourier filter
+
+   :param int32_t index: Index in the filters array
+   :param int* order: Expansion order
+   :return: Return status (negative if an error occurred)
+   :rtype: int
+
+.. c:function:: int openmc_spatial_fourier_filter_get_params(int32_t index, int* axis, double* min, double* max)
+
+   Get the axis and bounds of a spatial Fourier filter
+
+   :param int32_t index: Index in the filters array
+   :param int* axis: Axis (0, 1, 2 for x, y, z)
+   :param double* min: Lower bound
+   :param double* max: Upper bound
+   :return: Return status (negative if an error occurred)
+   :rtype: int
+
+.. c:function:: int openmc_spatial_fourier_filter_set_order(int32_t index, int order)
+
+   Set the order of a spatial Fourier filter
+
+   :param int32_t index: Index in the filters array
+   :param int order: Expansion order
+   :return: Return status (negative if an error occurred)
+   :rtype: int
+
+.. c:function:: int openmc_spatial_fourier_filter_set_params(int32_t index, const int* axis, const double* min, const double* max)
+
+   Set the axis and bounds of a spatial Fourier filter. Null pointers leave a value unchanged.
+
+   :param int32_t index: Index in the filters array
+   :param const int* axis: Axis (0, 1, 2 for x, y, z)
+   :param const double* min: Lower bound
+   :param const double* max: Upper bound
+   :return: Return status (negative if an error occurred)
+   :rtype: int
+
+.. c:function:: int openmc_spatial_legendre_filter_get_order(int32_t index, int* order)
+
+   Get the order of a spatial Legendre filter
+
+   :param int32_t index: Index in the filters array
+   :param int* order: Expansion order
+   :return: Return status (negative if an error occurred)
+   :rtype: int
+
+.. c:function:: int openmc_spatial_legendre_filter_get_params(int32_t index, int* axis, double* min, double* max)
+
+   Get the axis and bounds of a spatial Legendre filter
+
+   :param int32_t index: Index in the filters array
+   :param int* axis: Axis (0, 1, 2 for x, y, z)
+   :param double* min: Lower bound
+   :param double* max: Upper bound
+   :return: Return status (negative if an error occurred)
+   :rtype: int
+
+.. c:function:: int openmc_spatial_legendre_filter_set_order(int32_t index, int order)
+
+   Set the order of a spatial Legendre filter
+
+   :param int32_t index: Index in the filters array
+   :param int order: Expansion order
+   :return: Return status (negative if an error occurred)
+   :rtype: int
+
+.. c:function:: int openmc_spatial_legendre_filter_set_params(int32_t index, const int* axis, const double* min, const double* max)
+
+   Set the axis and bounds of a spatial Legendre filter. Null pointers leave a value unchanged.
+
+   :param int32_t index: Index in the filters array
+   :param const int* axis: Axis (0, 1, 2 for x, y, z)
+   :param const double* min: Lower bound
+   :param const double* max: Upper bound
+   :return: Return status (negative if an error occurred)
+   :rtype: int
+
 .. c:function:: int openmc_statepoint_write(const char filename[], const bool* write_source)
 
    Write a statepoint file
@@ -1030,3 +1258,4 @@ Functions
    :type scores: const int*
    :return: Return status (negative if an error occurred)
    :rtype: int
+

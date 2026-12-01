@@ -24,7 +24,7 @@ void CircumferentialLegendreFilter::set_order(int order)
 void CircumferentialLegendreFilter::get_all_bins(
   const Particle& p, TallyEstimator estimator, FilterMatch& match) const
 {
-  if (p.surface_index() != surface_index_)
+  if (!has_surface() || p.surface_index() != surface_index_)
     return;
 
   // Legendre polynomials are evaluated on [-1, 1)
@@ -40,8 +40,8 @@ void CircumferentialLegendreFilter::get_all_bins(
 
 std::string CircumferentialLegendreFilter::text_label(int bin) const
 {
-  return fmt::format("Circumferential Legendre expansion, surface {}, P{}",
-    model::surfaces[surface_index_]->id_, bin);
+  return fmt::format("Circumferential Legendre expansion, {}, P{}",
+    this->surface_label(), bin);
 }
 
 //==============================================================================
@@ -101,8 +101,7 @@ extern "C" int openmc_circumferential_legendre_filter_get_surface(
   if (err)
     return err;
 
-  *surface = model::surfaces[filt->surface_index()]->id_;
-  return 0;
+  return circumferential_filter_get_surface_id(filt, surface);
 }
 
 extern "C" int openmc_circumferential_legendre_filter_set_surface(
@@ -114,14 +113,7 @@ extern "C" int openmc_circumferential_legendre_filter_set_surface(
   if (err)
     return err;
 
-  auto search = model::surface_map.find(surface);
-  if (search == model::surface_map.end()) {
-    set_errmsg(fmt::format(
-      "Could not find surface {} specified on tally filter.", surface));
-    return OPENMC_E_INVALID_ARGUMENT;
-  }
-  filt->set_surface(search->second);
-  return 0;
+  return circumferential_filter_set_surface_id(filt, surface);
 }
 
 } // namespace openmc

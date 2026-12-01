@@ -495,3 +495,13 @@ def test_mesh_material():
     # Test hash and str
     hash(f)
     str(f)
+
+
+def test_chebyshev_filter_merge():
+    a = openmc.SpatialChebyshevFilter(2, 'x', 0., 1.)
+    b = openmc.SpatialChebyshevFilter(4, 'x', 0., 1.)
+    assert a.merge(b).order == 4
+    with raises(ValueError):
+        a.merge(openmc.SpatialChebyshevFilter(4, 'y', 0., 1.))
+    with raises(ValueError):
+        a.merge(openmc.SpatialChebyshevFilter(4, 'x', 0., 2.))
